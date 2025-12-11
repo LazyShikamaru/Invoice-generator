@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Invoice Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0f1419;
+            --bg-secondary: #1a1f29;
+            --bg-tertiary: #252b38;
+            --text-primary: #e6edf3;
+            --text-secondary: #adbac7;
+            --text-tertiary: #768390;
+            --accent-primary: #3dd68c;
+            --accent-secondary: #2bb673;
+            --accent-tertiary: #1a9d5f;
+            --border-color: #373e47;
+            --success: #3dd68c;
+            --danger: #ff6b6b;
+            --warning: #ffd93d;
+            --surface: #21262d;
+            --glow: rgba(61, 214, 140, 0.2);
+        }
+
+        .dark {
+            --bg-primary: #0f1419;
+            --bg-secondary: #1a1f29;
+            --bg-tertiary: #252b38;
+            --text-primary: #e6edf3;
+            --text-secondary: #adbac7;
+            --text-tertiary: #768390;
+            --accent-primary: #3dd68c;
+            --accent-secondary: #2bb673;
+            --accent-tertiary: #1a9d5f;
+            --border-color: #373e47;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0f1419 0%, #1a1f29 50%, #0f1419 100%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            right: -20%;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, var(--glow) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -30%;
+            left: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(61, 214, 140, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float 25s ease-in-out infinite reverse;
+        }
+
+        @media (max-width: 640px) {
+            body::before,
+            body::after {
+                width: 400px;
+                height: 400px;
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(50px, -50px) scale(1.1); }
+            66% { transform: translate(-30px, 30px) scale(0.9); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 0.75rem;
+            }
+        }
+
+        .header {
+            background: rgba(15, 20, 25, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-primary);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            animation: slideDown 0.6s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (max-width: 640px) {
+            .header {
+                padding: 1.5rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .header p {
+                font-size: 0.875rem;
+            }
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--glow), transparent);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            50% { left: 100%; }
+            100% { left: 100%; }
+        }
+
+        .header h1 {
+            font-family: 'Sora', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+            position: relative;
+        }
+
+        .header h1::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: var(--accent-primary);
+            box-shadow: 0 0 10px var(--accent-primary);
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-top: 1rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            #invoicePreview {
+                position: static;
+                order: 2;
+            }
+        }
+
+        .card {
+            background: rgba(33, 38, 45, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            animation: fadeIn 0.8s ease-out;
+            animation-fill-mode: both;
+            position: relative;
+        }
+
+        @media (max-width: 640px) {
+            .card {
+                padding: 1.25rem;
+                border-radius: 8px;
+            }
+
+            .card h2 {
+                font-size: 1rem;
+                margin-bottom: 1rem;
+            }
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+            opacity: 0.5;
+        }
+
+        .card h2 {
+            font-family: 'Sora', sans-serif;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            padding-left: 1rem;
+        }
+
+        .card h2::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 100%;
+            background: var(--accent-primary);
+            box-shadow: 0 0 10px var(--accent-primary);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: 'Sora', sans-serif;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 16px;
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            background: var(--bg-secondary);
+            box-shadow: 0 0 0 3px var(--glow), 0 4px 12px rgba(0, 0, 0, 0.3);
+            transform: translateY(-1px);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            padding: 0.875rem 1.75rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: 'Sora', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            color: #0f1419;
+            box-shadow: 0 4px 12px rgba(61, 214, 140, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(61, 214, 140, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface);
+            border-color: var(--accent-primary);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #0f1419;
+            box-shadow: 0 4px 12px rgba(61, 214, 140, 0.3);
+        }
+
+        .btn-success:hover {
+            background: var(--accent-secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(61, 214, 140, 0.4);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ff5252;
+            transform: scale(1.05);
+        }
+
+        .btn-small {
+            padding: 0.625rem 1.25rem;
+            font-size: 0.8rem;
+        }
+
+        .items-section {
+            margin: 2rem 0;
+        }
+
+        .item {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            align-items: end;
+        }
+
+        @media (max-width: 768px) {
+            .item {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+
+            .item .btn-danger {
+                margin-top: 0;
+            }
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 640px) {
+            .button-group {
+                flex-direction: column;
+            }
+
+            .button-group .btn {
+                width: 100%;
+            }
+        }
+
+        /* Invoice Preview Styles */
+        #invoicePreview {
+            position: sticky;
+            top: 1rem;
+        }
+
+        .invoice-document {
+            background: white;
+            color: #1a1a1a;
+            padding: 3rem;
+            min-height: 500px;
+            border: 1px solid #dee2e6;
+        }
+
+        @media (max-width: 768px) {
+            .invoice-document {
+                padding: 1.5rem;
+            }
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 3px solid #3dd68c;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        @media (max-width: 640px) {
+            .invoice-header {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+        }
+
+        .invoice-title {
+            font-family: 'Sora', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #3dd68c;
+            letter-spacing: -1px;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 640px) {
+            .invoice-title {
+                font-size: 2rem;
+            }
+        }
+
+        .invoice-meta {
+            text-align: right;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 640px) {
+            .invoice-meta {
+                text-align: left;
+                font-size: 0.8rem;
+            }
+        }
+
+        .invoice-meta div {
+            margin-bottom: 0.25rem;
+        }
+
+        .invoice-parties {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        @media (max-width: 640px) {
+            .invoice-parties {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+        }
+
+        .party h3 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6c757d;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+
+        .party-details {
+            font-size: 0.95rem;
+            line-height: 1.8;
+        }
+
+        .party-details strong {
+            display: block;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+            color: #1a1a1a;
+        }
+
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            font-size: 0.95rem;
+        }
+
+        .invoice-table thead {
+            background: #f8f9fa;
+            border-bottom: 2px solid #3dd68c;
+        }
+
+        .invoice-table th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            color: #495057;
+        }
+
+        .invoice-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .invoice-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        @media (max-width: 640px) {
+            .invoice-table {
+                font-size: 0.85rem;
+            }
+
+            .invoice-table th,
+            .invoice-table td {
+                padding: 0.75rem 0.5rem;
+            }
+
+            .invoice-table th:nth-child(2),
+            .invoice-table th:nth-child(3),
+            .invoice-table td:nth-child(2),
+            .invoice-table td:nth-child(3) {
+                display: none;
+            }
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .invoice-totals {
+            margin-left: auto;
+            width: 350px;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 640px) {
+            .invoice-totals {
+                width: 100%;
+                margin-left: 0;
+            }
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            font-size: 0.95rem;
+        }
+
+        .total-row.grand-total {
+            border-top: 3px solid #3dd68c;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #3dd68c;
+            margin-top: 0.5rem;
+            padding-top: 1rem;
+        }
+
+        @media (max-width: 640px) {
+            .total-row.grand-total {
+                font-size: 1.25rem;
+            }
+        }
+
+        .invoice-footer {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .bank-details {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #3dd68c;
+        }
+
+        @media (max-width: 640px) {
+            .bank-details {
+                padding: 1rem;
+            }
+        }
+
+        .bank-details h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+            color: #495057;
+        }
+
+        .bank-details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 640px) {
+            .bank-details-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+                font-size: 0.8rem;
+            }
+        }
+
+        .bank-detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .bank-detail-item label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #6c757d;
+            margin-bottom: 0.25rem;
+            letter-spacing: 0.5px;
+        }
+
+        .bank-detail-item strong {
+            color: #1a1a1a;
+            font-size: 1rem;
+        }
+
+        .notes {
+            font-size: 0.9rem;
+            color: #495057;
+            line-height: 1.8;
+            margin-top: 1.5rem;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .container {
+                max-width: 100%;
+                padding: 0;
+            }
+            .grid {
+                display: block;
+            }
+            .card:first-child {
+                display: none;
+            }
+            #invoicePreview {
+                box-shadow: none;
+            }
+            .invoice-document {
+                box-shadow: none;
+                border: none;
+            }
+        }
+
+        .quick-templates {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 640px) {
+            .quick-templates {
+                gap: 0.5rem;
+            }
+
+            .template-btn {
+                font-size: 0.7rem;
+                padding: 0.5rem 0.875rem;
+            }
+        }
+
+        .template-btn {
+            padding: 0.625rem 1.25rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: var(--text-primary);
+            font-family: 'Sora', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+        }
+
+        .template-btn:hover {
+            border-color: var(--accent-primary);
+            background: var(--accent-primary);
+            color: #0f1419;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(61, 214, 140, 0.3);
+        }
+
+        .currency-symbol {
+            font-family: 'Fira Code', monospace;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-tertiary);
+        }
+
+        .empty-state p {
+            margin-bottom: 0.5rem;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.375rem 0.875rem;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: #ffd93d;
+            color: #1a1a1a;
+            font-family: 'Sora', sans-serif;
+            border: 2px solid #ffed4e;
+            box-shadow: 0 2px 8px rgba(255, 217, 61, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Professional Invoice Generator</h1>
+        <p>Create and send professional invoices with bank transfer details</p>
+    </div>
+
+    <div class="container">
+        <div class="grid">
+            <!-- Form Section -->
+            <div class="card">
+                <h2>Invoice Details</h2>
+
+                <div class="quick-templates">
+                    <button class="template-btn" onclick="loadTemplate('dben')">DBEN Template</button>
+                    <button class="template-btn" onclick="loadTemplate('braudy')">Braudy Template</button>
+                    <button class="template-btn" onclick="loadTemplate('citadel')">Citadel Template</button>
+                    <button class="template-btn" onclick="clearForm()">Clear All</button>
+                </div>
+
+                <div class="form-group">
+                    <label>Invoice Number</label>
+                    <input type="text" id="invoiceNumber" placeholder="INV-001">
+                </div>
+
+                <div class="form-group">
+                    <label>Invoice Date</label>
+                    <input type="date" id="invoiceDate">
+                </div>
+
+                <div class="form-group">
+                    <label>Due Date</label>
+                    <input type="date" id="dueDate">
+                </div>
+
+                <h2 style="margin-top: 2rem;">Your Business Details</h2>
+
+                <div class="form-group">
+                    <label>Your Name / Business Name</label>
+                    <input type="text" id="fromName" placeholder="Your Name">
+                </div>
+
+                <div class="form-group">
+                    <label>Your Address</label>
+                    <textarea id="fromAddress" placeholder="Your business address"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Your Phone</label>
+                    <input type="tel" id="fromPhone" placeholder="+234 XXX XXX XXXX">
+                </div>
+
+                <div class="form-group">
+                    <label>Your Email</label>
+                    <input type="email" id="fromEmail" placeholder="you@example.com">
+                </div>
+
+                <h2 style="margin-top: 2rem;">Client Details</h2>
+
+                <div class="form-group">
+                    <label>Client Name</label>
+                    <input type="text" id="toName" placeholder="Client Name">
+                </div>
+
+                <div class="form-group">
+                    <label>Client Address</label>
+                    <textarea id="toAddress" placeholder="Client address"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Client Phone</label>
+                    <input type="tel" id="toPhone" placeholder="+234 XXX XXX XXXX">
+                </div>
+
+                <div class="form-group">
+                    <label>Client Email</label>
+                    <input type="email" id="toEmail" placeholder="client@example.com">
+                </div>
+
+                <h2 style="margin-top: 2rem;">Line Items</h2>
+
+                <div id="itemsContainer"></div>
+
+                <button class="btn btn-secondary btn-small" onclick="addItem()">+ Add Item</button>
+
+                <h2 style="margin-top: 2rem;">Bank Transfer Details</h2>
+
+                <div class="form-group">
+                    <label>Bank Name</label>
+                    <input type="text" id="bankName" placeholder="e.g., Kuda Bank, OPay, GTBank">
+                </div>
+
+                <div class="form-group">
+                    <label>Account Name</label>
+                    <input type="text" id="accountName" placeholder="Account holder name">
+                </div>
+
+                <div class="form-group">
+                    <label>Account Number</label>
+                    <input type="text" id="accountNumber" placeholder="XXXXXXXXXX">
+                </div>
+
+                <div class="form-group">
+                    <label>Payment Notes (Optional)</label>
+                    <textarea id="notes" placeholder="Payment terms, thank you message, etc."></textarea>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="updatePreview()">Update Preview</button>
+                    <button class="btn btn-success" onclick="downloadPDF()">📄 Download PDF</button>
+
+                </div>
+            </div>
+
+            <!-- Preview Section -->
+            <div id="invoicePreview">
+                <div class="card">
+                    <h2>Invoice Preview</h2>
+                    <div class="invoice-document" id="invoiceDoc">
+                        <div class="empty-state">
+                            <p><strong>Invoice preview will appear here</strong></p>
+                            <p>Fill in the details and click "Update Preview"</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Initialize
+        let items = [];
+        const today = new Date().toISOString().split('T')[0];
+        const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+
+        document.getElementById('invoiceDate').value = today;
+        document.getElementById('dueDate').value = nextWeek;
+        document.getElementById('invoiceNumber').value = 'INV-' + Date.now().toString().slice(-6);
+
+        // Add initial item
+        addItem();
+
+        function addItem() {
+            const item = {
+                id: Date.now(),
+                description: '',
+                quantity: 1,
+                rate: 0
+            };
+            items.push(item);
+            renderItems();
+        }
+
+        function removeItem(id) {
+            items = items.filter(item => item.id !== id);
+            renderItems();
+        }
+
+        function renderItems() {
+            const container = document.getElementById('itemsContainer');
+
+            if (items.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-tertiary); text-align: center; padding: 1rem;">No items added yet</p>';
+                return;
+            }
+
+            container.innerHTML = items.map((item, index) => `
+                <div class="item">
+                    <div class="form-group" style="margin: 0;">
+                        <label>Description</label>
+                        <input type="text" value="${item.description}"
+                               onchange="updateItem(${item.id}, 'description', this.value)"
+                               placeholder="Service or product description">
+                    </div>
+                    <div class="form-group" style="margin: 0;">
+                        <label>Quantity</label>
+                        <input type="number" value="${item.quantity}" min="1"
+                               onchange="updateItem(${item.id}, 'quantity', this.value)"
+                               placeholder="1">
+                    </div>
+                    <div class="form-group" style="margin: 0;">
+                        <label>Rate (₦)</label>
+                        <input type="number" value="${item.rate}" min="0"
+                               onchange="updateItem(${item.id}, 'rate', this.value)"
+                               placeholder="0">
+                    </div>
+                    <button class="btn btn-danger btn-small" onclick="removeItem(${item.id})"
+                            style="margin-top: 1.8rem;">×</button>
+                </div>
+            `).join('');
+        }
+
+        function updateItem(id, field, value) {
+            const item = items.find(i => i.id === id);
+            if (item) {
+                if (field === 'quantity' || field === 'rate') {
+                    item[field] = parseFloat(value) || 0;
+                } else {
+                    item[field] = value;
+                }
+            }
+        }
+
+        function formatCurrency(amount) {
+            return '₦' + amount.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function calculateTotal() {
+            return items.reduce((sum, item) => sum + (item.quantity * item.rate), 0);
+        }
+
+        function updatePreview() {
+            const invoiceDoc = document.getElementById('invoiceDoc');
+
+            const data = {
+                invoiceNumber: document.getElementById('invoiceNumber').value,
+                invoiceDate: document.getElementById('invoiceDate').value,
+                dueDate: document.getElementById('dueDate').value,
+                fromName: document.getElementById('fromName').value,
+                fromAddress: document.getElementById('fromAddress').value,
+                fromPhone: document.getElementById('fromPhone').value,
+                fromEmail: document.getElementById('fromEmail').value,
+                toName: document.getElementById('toName').value,
+                toAddress: document.getElementById('toAddress').value,
+                toPhone: document.getElementById('toPhone').value,
+                toEmail: document.getElementById('toEmail').value,
+                bankName: document.getElementById('bankName').value,
+                accountName: document.getElementById('accountName').value,
+                accountNumber: document.getElementById('accountNumber').value,
+                notes: document.getElementById('notes').value
+            };
+            
+            
+
+            const total = calculateTotal();
+
+            const itemsHTML = items.length > 0 ? items.map(item => `
+                <tr>
+                    <td>${item.description || 'No description'}</td>
+                    <td class="text-right">${item.quantity}</td>
+                    <td class="text-right">${formatCurrency(item.rate)}</td>
+                    <td class="text-right"><strong>${formatCurrency(item.quantity * item.rate)}</strong></td>
+                </tr>
+            `).join('') : '<tr><td colspan="4" style="text-align: center; color: #6c757d;">No items added</td></tr>';
+
+            invoiceDoc.innerHTML = `
+                <div class="invoice-header">
+                    <div>
+                        <div class="invoice-title">INVOICE</div>
+                        <div class="status-badge">PAYMENT DUE</div>
+                    </div>
+                    <div class="invoice-meta">
+                        <div><strong>Invoice #:</strong> ${data.invoiceNumber || 'N/A'}</div>
+                        <div><strong>Date:</strong> ${data.invoiceDate ? new Date(data.invoiceDate).toLocaleDateString('en-GB') : 'N/A'}</div>
+                        <div><strong>Due Date:</strong> ${data.dueDate ? new Date(data.dueDate).toLocaleDateString('en-GB') : 'N/A'}</div>
+                    </div>
+                </div>
+
+                <div class="invoice-parties">
+                    <div class="party">
+                        <h3>From</h3>
+                        <div class="party-details">
+                            <strong>${data.fromName || 'Your Name'}</strong>
+                            ${data.fromAddress ? data.fromAddress.replace(/\n/g, '<br>') : ''}
+                            ${data.fromPhone ? '<br>' + data.fromPhone : ''}
+                            ${data.fromEmail ? '<br>' + data.fromEmail : ''}
+                        </div>
+                    </div>
+                    <div class="party">
+                        <h3>Bill To</h3>
+                        <div class="party-details">
+                            <strong>${data.toName || 'Client Name'}</strong>
+                            ${data.toAddress ? data.toAddress.replace(/\n/g, '<br>') : ''}
+                            ${data.toPhone ? '<br>' + data.toPhone : ''}
+                            ${data.toEmail ? '<br>' + data.toEmail : ''}
+                        </div>
+                    </div>
+                </div>
+
+                <table class="invoice-table">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th class="text-right">Qty</th>
+                            <th class="text-right">Rate</th>
+                            <th class="text-right">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${itemsHTML}
+                    </tbody>
+                </table>
+
+                <div class="invoice-totals">
+                    <div class="total-row grand-total">
+                        <span>TOTAL DUE</span>
+                        <span class="currency-symbol">${formatCurrency(total)}</span>
+                    </div>
+                </div>
+
+                <div class="invoice-footer">
+                    ${data.bankName || data.accountName || data.accountNumber ? `
+                        <div class="bank-details">
+                            <h3>Bank Transfer Details</h3>
+                            <div class="bank-details-grid">
+                                ${data.bankName ? `
+                                    <div class="bank-detail-item">
+                                        <label>Bank Name</label>
+                                        <strong>${data.bankName}</strong>
+                                    </div>
+                                ` : ''}
+                                ${data.accountName ? `
+                                    <div class="bank-detail-item">
+                                        <label>Account Name</label>
+                                        <strong>${data.accountName}</strong>
+                                    </div>
+                                ` : ''}
+                                ${data.accountNumber ? `
+                                    <div class="bank-detail-item">
+                                        <label>Account Number</label>
+                                        <strong>${data.accountNumber}</strong>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    ${data.notes ? `
+                        <div class="notes">
+                            <strong>Notes:</strong><br>
+                            ${data.notes.replace(/\n/g, '<br>')}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function loadTemplate(type) {
+            clearForm();
+
+            const templates = {
+                dben: {
+                    toName: 'DBEN Real Estate',
+                    toAddress: 'Enugu, Nigeria',
+                    items: [{
+                        id: Date.now(),
+                        description: 'DBEN Real Estate Website Optimization - Professional email setup, SEO fixes, and lead-capture system implementation',
+                        quantity: 1,
+                        rate: 120000
+                    }],
+                    notes: 'Payment terms: Full payment due within 72 hours.\nDelivery: 5 business days from payment confirmation.\n\nThank you for your business!'
+                },
+                braudy: {
+                    toName: 'Braudy Global',
+                    toAddress: 'Enugu, Nigeria',
+                    items: [{
+                        id: Date.now(),
+                        description: 'Braudy Global Website Fix & Optimization - Fix broken inquiry form, add real photos, and optimize search filters',
+                        quantity: 1,
+                        rate: 100000
+                    }],
+                    notes: 'Payment terms: Full payment due within 72 hours.\nDelivery: 4 business days from payment confirmation.\n\nThank you for your business!'
+                },
+                citadel: {
+                    toName: 'Citadel CleanTech / Oga Sam',
+                    toAddress: 'Enugu, Nigeria',
+                    items: [
+                        {
+                            id: Date.now(),
+                            description: 'Professional domain & email setup',
+                            quantity: 1,
+                            rate: 5000
+                        },
+                        {
+                            id: Date.now() + 1,
+                            description: 'SEO & speed optimization',
+                            quantity: 1,
+                            rate: 45000
+                        },
+                        {
+                            id: Date.now() + 2,
+                            description: 'Lead capture forms integration',
+                            quantity: 1,
+                            rate: 50000
+                        },
+                        {
+                            id: Date.now() + 3,
+                            description: '1-month technical support',
+                            quantity: 1,
+                            rate: 50000
+                        }
+                    ],
+                    notes: 'Payment terms: 50% (₦75,000) due on start, 50% (₦75,000) due on completion.\nDelivery: Expected completion by Monday.\n\nThank you for your trust and business!'
+                }
+            };
+
+            const template = templates[type];
+            if (template) {
+                document.getElementById('toName').value = template.toName;
+                document.getElementById('toAddress').value = template.toAddress;
+                document.getElementById('notes').value = template.notes;
+                items = template.items;
+                renderItems();
+                updatePreview();
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('fromName').value = '';
+            document.getElementById('fromAddress').value = '';
+            document.getElementById('fromPhone').value = '';
+            document.getElementById('fromEmail').value = '';
+            document.getElementById('toName').value = '';
+            document.getElementById('toAddress').value = '';
+            document.getElementById('toPhone').value = '';
+            document.getElementById('toEmail').value = '';
+            document.getElementById('bankName').value = '';
+            document.getElementById('accountName').value = '';
+            document.getElementById('accountNumber').value = '';
+            document.getElementById('notes').value = '';
+            items = [];
+            addItem();
+
+            const invoiceDoc = document.getElementById('invoiceDoc');
+            invoiceDoc.innerHTML = `
+                <div class="empty-state">
+                    <p><strong>Invoice preview will appear here</strong></p>
+                    <p>Fill in the details and click "Update Preview"</p>
+                </div>
+            `;
+        }
+
+        // Auto-update preview on template load
+        updatePreview();
+        
+        /* -------------------------------------------------
+   PDF DOWNLOAD (uses html2canvas + jsPDF)
+--------------------------------------------------*/
+async function downloadPDF() {
+  // 1. little loading feedback
+  const btn = event.target;
+  const oldText = btn.textContent;
+  btn.textContent = '⏳ Working…';
+  btn.disabled = true;
+
+  try {
+    // 2. grab the invoice preview node
+    const invoiceNode = document.getElementById('invoiceDoc');
+
+    // 3. turn it into a picture (canvas)
+    const canvas = await html2canvas(invoiceNode, {
+      scale: 2,          // sharper image
+      useCORS: true,     // in case you add remote logos later
+      logging: false
+    });
+
+    // 4. create a blank PDF (A4, portrait, mm units)
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF('p', 'mm', 'a4');
+
+    // 5. size the picture so it fits the page width
+    const imgData = canvas.toDataURL('image/png');
+    const pdfW = 210;                      // A4 width mm
+    const pdfH = (canvas.height * pdfW) / canvas.width;
+
+    // 6. if it is taller than one page, split it
+    let leftH = pdfH, y = 0;
+    pdf.addImage(imgData, 'PNG', 0, y, pdfW, pdfH);
+    leftH -= 297;                          // 297 mm = A4 height
+
+    while (leftH > 0) {
+      y = leftH - pdfH;                    // negative = move up
+      pdf.addPage();
+      pdf.addImage(imgData, 'PNG', 0, y, pdfW, pdfH);
+      leftH -= 297;
+    }
+
+    // 7. file name = invoice number (or fallback)
+    const invNo = document.getElementById('invoiceNumber').value || 'invoice';
+    pdf.save(`${invNo}.pdf`);
+  } catch (err) {
+    console.error(err);
+    alert('Could not create PDF. Please refresh and try again.');
+  } finally {
+    // 8. restore button
+    btn.textContent = oldText;
+    btn.disabled = false;
+  }
+}
+
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+</body>
+</html>
+
